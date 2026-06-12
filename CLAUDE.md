@@ -97,9 +97,57 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 3. **Validate** - Test and verify the implementation works correctly. Use browser testing where applicable via an appropriate MCP
 4. **Iterate** - Fix any issues found during validation. Loop until success criteria are verified
 
+
+### Verify Services
+- Backend health: `curl http://localhost:8000/health` should return `{"status":"ok"}`
+- Frontend: Open http://localhost:5173 in browser
+
+
+## Test Credentials
+Test account credentials live in `backend/.env` (not committed) — never hardcode them here or in scripts. Read them from these env vars:
+
+- **Primary test user:** `TEST_USER_EMAIL` / `TEST_USER_PASSWORD`
+- **Second user (data-isolation tests):** `TEST_USER2_EMAIL` / `TEST_USER2_PASSWORD`
+
+Example (load into a shell for validation/curl):
+```bash
+set -a; source backend/.env; set +a
+# then use "$TEST_USER_EMAIL" / "$TEST_USER_PASSWORD"
+```
+See `backend/.env.example` for the placeholder entries.
+
+
+## Validation Suite
+
+The test suite lives at `.agent/validation/full-suite.md`. **If it does not
+exist yet, create it** (with a Results Summary table at the bottom).
+
+**When building or modifying any module, you MUST update the validation suite:**
+1. Add a test case to `full-suite.md` for the new/changed module
+   (format: `### TEST-{n}: Description` with Steps and Acceptance Criteria;
+   continue numbering from the highest existing TEST id)
+1. Add new API tests (curl-based) for any new or modified endpoints
+2. Add new E2E tests (Playwright MCP) for any new UI flows
+2. Execute the test (run the module script in `venv` and check the
+   acceptance criteria — e.g. loss decreases, output shapes correct,
+   checkpoint saved)
+3. Record pass/fail in the Results Summary table at the bottom of `full-suite.md` with new section counts
+6. Maintain test ordering - tests that create data must run before tests that read it
+4. Add fixture files to `.agent/validation/fixtures/` if tests need sample data
+4. Update PROGRESS.md: mark the module complete **and note its test result**
+   (e.g. `[x] Module 5: ... — TEST-5 ✅ passed`)
+7. Add cleanup steps for any new test data created
+
+**Test ID conventions:**
+- API tests: `API-{next-number}` (continue from highest existing)
+- E2E tests: `E2E-{next-number}` (continue from highest existing)
+
+A module is not "complete" until its test has been executed and passed.
+
 ## Progress
 Check PROGRESS.md for current module status. Update it as you complete tasks.
 
----
+# Notes
 
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+The Python Virtual Environment is located in the folder /backend/venv/ NOT .venv
+
